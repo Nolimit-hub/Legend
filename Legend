@@ -1,0 +1,65 @@
+-- Services
+local Players = game:GetService("Players")
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local RunService = game:GetService("RunService")
+local LocalPlayer = Players.LocalPlayer
+local PlayerGui = LocalPlayer:WaitForChild("PlayerGui")
+
+local orbRemote = ReplicatedStorage:WaitForChild("rEvents"):WaitForChild("orbEvent")
+
+-- Auto collect state
+local autoCollect = false
+
+-- Create ScreenGui
+local screenGui = Instance.new("ScreenGui")
+screenGui.Name = "AutoCollectGUI"
+screenGui.Parent = PlayerGui
+
+-- Create main frame
+local frame = Instance.new("Frame")
+frame.Size = UDim2.new(0, 200, 0, 100)
+frame.Position = UDim2.new(0, 20, 0, 50)
+frame.BackgroundColor3 = Color3.fromRGB(30, 30, 30)
+frame.BorderSizePixel = 0
+frame.Parent = screenGui
+
+-- Create Auto Collect Toggle Button
+local toggleButton = Instance.new("TextButton")
+toggleButton.Size = UDim2.new(0, 180, 0, 40)
+toggleButton.Position = UDim2.new(0, 10, 0, 10)
+toggleButton.BackgroundColor3 = Color3.fromRGB(50, 50, 50)
+toggleButton.TextColor3 = Color3.fromRGB(255, 255, 255)
+toggleButton.Text = "Auto Collect: OFF"
+toggleButton.Parent = frame
+
+toggleButton.MouseButton1Click:Connect(function()
+    autoCollect = not autoCollect
+    toggleButton.Text = "Auto Collect: " .. (autoCollect and "ON" or "OFF")
+end)
+
+-- Create Manual Collect Button
+local collectButton = Instance.new("TextButton")
+collectButton.Size = UDim2.new(0, 180, 0, 40)
+collectButton.Position = UDim2.new(0, 10, 0, 55)
+collectButton.BackgroundColor3 = Color3.fromRGB(50, 50, 50)
+collectButton.TextColor3 = Color3.fromRGB(255, 255, 255)
+collectButton.Text = "Collect Once"
+collectButton.Parent = frame
+
+collectButton.MouseButton1Click:Connect(function()
+    pcall(function()
+        orbRemote:FireServer("collectOrb", "Ethereal Orb", "City")
+    end)
+    print("Collected Ethereal Orb once!")
+end)
+
+-- Auto collect loop
+RunService.RenderStepped:Connect(function()
+    if autoCollect then
+        pcall(function()
+            orbRemote:FireServer("collectOrb", "Ethereal Orb", "City")
+        end)
+    end
+end)
+
+print("Basic GUI Loaded Successfully!")
